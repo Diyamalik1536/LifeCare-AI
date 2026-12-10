@@ -5,7 +5,7 @@
 import { mergeQueues } from "./queueUtils";
 
 export const QUEUE_KEY = "lifecare_shared_queue_v1";
-const BRIDGE_ORIGIN = "http://localhost:5173";
+const BRIDGE_ORIGIN = import.meta.env.VITE_BRIDGE_ORIGIN || "http://localhost:5173";
 const BRIDGE_URL = `${BRIDGE_ORIGIN}/bridge.html`;
 
 export function loadLocalQueue() {

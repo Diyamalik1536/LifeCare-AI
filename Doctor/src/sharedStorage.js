@@ -2,8 +2,8 @@
 // Each app runs on its own port, so they talk to a tiny page hosted by the
 // Role app (Role/public/bridge.html) that owns the common localStorage.
 
-const BRIDGE_URL = "http://localhost:5173/bridge.html";
-const BRIDGE_ORIGIN = "http://localhost:5173";
+const BRIDGE_ORIGIN = import.meta.env.VITE_BRIDGE_ORIGIN || "http://localhost:5173";
+const BRIDGE_URL = `${BRIDGE_ORIGIN}/bridge.html`;
 
 const frame = document.createElement("iframe");
 frame.src = BRIDGE_URL;
