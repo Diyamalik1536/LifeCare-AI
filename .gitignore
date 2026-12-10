@@ -1,2 +1,22 @@
+# Dependencies
+node_modules/
 
-Donor/node_modules/
+# Production builds
+dist/
+build/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Cache
+.vite/
+.cache/
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db

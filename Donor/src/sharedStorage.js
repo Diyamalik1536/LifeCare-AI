@@ -1,18 +1,17 @@
 // Shares data between the Patient, Doctor and Donor apps (no backend).
-// Each app runs on its own port, so they talk to a tiny page hosted by the
-// Role app (Role/public/bridge.html) that owns the common localStorage.
+// Uses the Role app bridge to access common localStorage.
 
-const BRIDGE_URL = "http://localhost:5173/bridge.html";
-const BRIDGE_ORIGIN = "http://localhost:5173";
+const BRIDGE_ORIGIN = import.meta.env.VITE_BRIDGE_ORIGIN || "http://localhost:5173";
+const BRIDGE_URL = `${BRIDGE_ORIGIN}/bridge.html`;
 
 const frame = document.createElement("iframe");
 frame.src = BRIDGE_URL;
 frame.style.display = "none";
 document.body.appendChild(frame);
 
-const handlers = {}; // key -> function that receives the saved value
+const handlers = {};
 let frameLoaded = false;
-const waiting = []; // messages sent before the bridge finished loading
+const waiting = [];
 
 frame.onload = () => {
   frameLoaded = true;
@@ -30,12 +29,9 @@ window.addEventListener("message", (e) => {
   if (handler) handler(e.data.value);
 });
 
-// Keeps one Redux slice in sync with the shared localStorage.
-//   key     -> localStorage key
-//   getData -> (state) => the data to save
-//   setData -> Redux action creator that replaces the data
+// Keeps Redux slices in sync with shared localStorage.
 export function syncWithStore(store, key, getData, setData) {
-  let ready = false; // do not save until the first load is done
+  let ready = false;
   let last = null;
 
   handlers[key] = (value) => {
@@ -43,6 +39,7 @@ export function syncWithStore(store, key, getData, setData) {
     if (value) store.dispatch(setData(JSON.parse(value)));
     ready = true;
   };
+
   send({ type: "get", key });
 
   store.subscribe(() => {
@@ -54,6 +51,6 @@ export function syncWithStore(store, key, getData, setData) {
   });
 
   setTimeout(() => {
-    if (!ready) console.warn("Shared storage not reachable. Is the Role app running on port 5173?");
+    if (!ready) console.warn(`Shared storage not reachable at ${BRIDGE_ORIGIN}`);
   }, 3000);
 }

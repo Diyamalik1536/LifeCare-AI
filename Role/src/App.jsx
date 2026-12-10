@@ -1,5 +1,9 @@
 import "./App.css";
 
+const PATIENT_URL = import.meta.env.VITE_PATIENT_URL || "http://localhost:5174/";
+const DOCTOR_URL = import.meta.env.VITE_DOCTOR_URL || "http://localhost:5175/";
+const DONOR_URL = import.meta.env.VITE_DONOR_URL || "http://localhost:5176/";
+
 function App() {
   return (
     <div className="role-page">
@@ -18,7 +22,7 @@ function App() {
             <p>
               Book appointments, view health information and manage your care.
             </p>
-            <button onClick={() => window.location.href = "http://localhost:5174/"}>
+            <button onClick={() => window.location.href = PATIENT_URL}>
               Continue
             </button>
           </div>
@@ -29,7 +33,7 @@ function App() {
             <p>
               Manage appointments and provide better care to your patients.
             </p>
-            <button onClick={() => window.location.href = "http://localhost:5175/"}>
+            <button onClick={() => window.location.href = DOCTOR_URL}>
               Continue
             </button>
           </div>
@@ -40,7 +44,9 @@ function App() {
             <p>
               Help patients by registering as a blood donor.
             </p>
-            <button onClick={() => window.location.href = "http://localhost:5176/"}>Continue as Donor</button>
+            <button onClick={() => window.location.href = DONOR_URL}>
+              Continue as Donor
+            </button>
           </div>
 
         </div>

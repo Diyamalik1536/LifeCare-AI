@@ -5,6 +5,12 @@ import '../styles/header.css'
 function Header({ pageTitle }) {
   const doctor = useDoctor()
 
+  const currentDate = new Date().toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric'
+  })
+
   return (
     <div className="header">
       <div className="header-left">
@@ -17,7 +23,7 @@ function Header({ pageTitle }) {
       <div className="header-right">
         <div className="header-date">
           <MdOutlineCalendarToday className="header-date-icon" />
-          <span>September 7, 2026</span>
+          <span>{currentDate}</span>
         </div>
 
         <div className="header-doctor">
