@@ -16,7 +16,13 @@ const waiting = []; // messages sent before the bridge finished loading
 
 frame.onload = () => {
   frameLoaded = true;
-  waiting.forEach(send);
+
+  while (waiting.length > 0) {
+    const message = waiting.shift();
+    send(message);
+  }
+
+  console.log("Shared bridge loaded:", BRIDGE_URL);
 };
 
 function send(message) {
@@ -56,4 +62,13 @@ export function syncWithStore(store, key, getData, setData) {
   setTimeout(() => {
     if (!ready) console.warn("Shared storage not reachable. Is the Role app running on port 5173?");
   }, 3000);
+}
+
+export function setSharedData(key, data) {
+  const value = JSON.stringify(data)
+  send({ type: 'set', key, value })
+}
+export function getSharedData(key, callback) {
+  handlers[key] = callback;
+  send({ type: "get", key });
 }

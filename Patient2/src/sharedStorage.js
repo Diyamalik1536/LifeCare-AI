@@ -1,7 +1,7 @@
-// Shares data between the Patient, Doctor and Donor apps (no backend).
-// Uses the Role app bridge to access common localStorage.
 
-const BRIDGE_ORIGIN = import.meta.env.VITE_BRIDGE_ORIGIN || "http://localhost:5173";
+const BRIDGE_ORIGIN =
+  import.meta.env.VITE_BRIDGE_ORIGIN || "http://localhost:5173";
+
 const BRIDGE_URL = `${BRIDGE_ORIGIN}/bridge.html`;
 
 const frame = document.createElement("iframe");
@@ -15,42 +15,80 @@ const waiting = [];
 
 frame.onload = () => {
   frameLoaded = true;
-  waiting.forEach(send);
+
+  while (waiting.length > 0) {
+    sendNow(waiting.shift());
+  }
+
+  console.log("Shared bridge loaded:", BRIDGE_URL);
 };
 
-function send(message) {
-  if (frameLoaded) frame.contentWindow.postMessage(message, BRIDGE_ORIGIN);
-  else waiting.push(message);
+function sendNow(message) {
+  frame.contentWindow.postMessage(message, BRIDGE_ORIGIN);
 }
 
-window.addEventListener("message", (e) => {
-  if (e.origin !== BRIDGE_ORIGIN) return;
-  const handler = handlers[e.data.key];
-  if (handler) handler(e.data.value);
+function send(message) {
+  if (frameLoaded) {
+    sendNow(message);
+  } else {
+    waiting.push(message);
+  }
+}
+
+window.addEventListener("message", (event) => {
+  if (event.origin !== BRIDGE_ORIGIN) return;
+
+  const { key, value } = event.data || {};
+  if (!key || !handlers[key]) return;
+
+  let parsedValue = value;
+
+  if (typeof value === "string") {
+    try {
+      parsedValue = JSON.parse(value);
+    } catch {
+      parsedValue = value;
+    }
+  }
+
+  handlers[key](parsedValue);
 });
 
-// Keeps Redux slices in sync with shared localStorage.
+export function getSharedData(key, callback) {
+  handlers[key] = callback;
+  send({ type: "get", key });
+}
+
+export function setSharedData(key, data) {
+  send({
+    type: "set",
+    key,
+    value: JSON.stringify(data),
+  });
+}
+
 export function syncWithStore(store, key, getData, setData) {
   let ready = false;
   let last = null;
 
-  handlers[key] = (value) => {
-    last = value;
-    if (value) store.dispatch(setData(JSON.parse(value)));
-    ready = true;
-  };
+  getSharedData(key, (value) => {
+    last = JSON.stringify(value);
 
-  send({ type: "get", key });
+    if (value) {
+      store.dispatch(setData(value));
+    }
+
+    ready = true;
+  });
 
   store.subscribe(() => {
     if (!ready) return;
-    const json = JSON.stringify(getData(store.getState()));
-    if (json === last) return;
-    last = json;
-    send({ type: "set", key, value: json });
-  });
 
-  setTimeout(() => {
-    if (!ready) console.warn(`Shared storage not reachable at ${BRIDGE_ORIGIN}`);
-  }, 3000);
+    const json = JSON.stringify(getData(store.getState()));
+
+    if (json === last) return;
+
+    last = json;
+    setSharedData(key, JSON.parse(json));
+  });
 }

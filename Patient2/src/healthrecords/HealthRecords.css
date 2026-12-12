@@ -251,3 +251,115 @@
     margin-left: 0;
   }
 }
+
+
+/* Add Report Form */
+.add-report-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 650px;
+  margin: 24px 0 30px;
+  padding: 14px;
+  background: #ffffff;
+  border: 1px solid #e2eaf0;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(34, 65, 85, 0.05);
+}
+
+.add-report-form input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid #dce5ec;
+  border-radius: 9px;
+  outline: none;
+  background: #f8fbfd;
+  color: #243b50;
+  font-size: 15px;
+  transition: all 0.2s ease;
+}
+
+.add-report-form input:focus {
+  border-color: #456d83;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(69, 109, 131, 0.12);
+}
+
+.add-report-form input::placeholder {
+  color: #94a3af;
+}
+
+.add-report-form .add-report-btn {
+  height: 46px;
+  padding: 0 22px;
+  margin: 0;
+  border-radius: 9px;
+  white-space: nowrap;
+  font-weight: 600;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.add-report-form .add-report-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(52, 91, 112, 0.2);
+}
+
+/* Better report card spacing */
+.records-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.record-card {
+  border-radius: 14px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.record-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 16px rgba(34, 65, 85, 0.08);
+}
+
+/* Mobile responsive */
+@media (max-width: 600px) {
+  .add-report-form {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 100%;
+  }
+
+  .add-report-form input,
+  .add-report-form .add-report-btn {
+    width: 100%;
+  }
+}
+
+
+.add-report-form select {
+  flex: 1;
+  min-width: 170px;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #dce5ec;
+  border-radius: 9px;
+  background: #f8fbfd;
+  color: #344b5e;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+}
+
+.add-report-form select:focus {
+  border-color: #456d83;
+  box-shadow: 0 0 0 3px rgba(69, 109, 131, 0.12);
+}
+
+@media (max-width: 600px) {
+  .add-report-form select {
+    width: 100%;
+  }
+}
