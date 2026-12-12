@@ -9,7 +9,6 @@
 (function () {
   const QUEUE_KEY = "lifecare_shared_queue_v1";
 
-  // Allow local and deployed LifeCare portals.
   function isAllowedOrigin(origin) {
     const allowedOrigins = [
       "https://life-care-ai-ruddy.vercel.app",
@@ -19,14 +18,30 @@
     ];
 
     return (
+      origin === window.location.origin ||
       allowedOrigins.includes(origin) ||
       /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
     );
   }
 
+  let parentOrigin = null;
+
+  try {
+    const origin = new URL(document.referrer).origin;
+
+    if (isAllowedOrigin(origin)) {
+      parentOrigin = origin;
+    }
+  } catch {
+    parentOrigin = null;
+  }
+
   function readQueue() {
     try {
-      const data = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+      const data = JSON.parse(
+        localStorage.getItem(QUEUE_KEY) || "[]"
+      );
+
       return Array.isArray(data) ? data : [];
     } catch {
       return [];
@@ -65,22 +80,38 @@
 
   window.addEventListener("message", function (event) {
     if (!isAllowedOrigin(event.origin)) return;
-    if (!event.source) return;
+    if (event.source !== window.parent) return;
+
+    parentOrigin = event.origin;
 
     const data = event.data;
+
     if (!data || typeof data !== "object") return;
 
-    // Existing appointment queue bridge.
+    // Appointment queue bridge.
     if (data.type === "lc-get") {
-      sendQueue(event.source, event.origin, readQueue());
+      sendQueue(
+        event.source,
+        event.origin,
+        readQueue()
+      );
       return;
     }
 
-    if (data.type === "lc-push" && Array.isArray(data.items)) {
-      const merged = mergeQueues(readQueue(), data.items);
+    if (
+      data.type === "lc-push" &&
+      Array.isArray(data.items)
+    ) {
+      const merged = mergeQueues(
+        readQueue(),
+        data.items
+      );
 
       try {
-        localStorage.setItem(QUEUE_KEY, JSON.stringify(merged));
+        localStorage.setItem(
+          QUEUE_KEY,
+          JSON.stringify(merged)
+        );
       } catch (error) {
         console.error("Could not save shared queue:", error);
       }
@@ -89,7 +120,7 @@
       return;
     }
 
-    // Shared Redux data: donor registrations and other named keys.
+    // Shared Redux data.
     if (
       (data.type === "get" || data.type === "set") &&
       typeof data.key === "string" &&
@@ -105,11 +136,17 @@
         return;
       }
 
-      if (data.type === "set" && typeof data.value === "string") {
+      if (
+        data.type === "set" &&
+        typeof data.value === "string"
+      ) {
         try {
-          // Validate the JSON before saving it.
           JSON.parse(data.value);
-          localStorage.setItem(data.key, data.value);
+
+          localStorage.setItem(
+            data.key,
+            data.value
+          );
 
           sendKeyValue(
             event.source,
@@ -124,29 +161,35 @@
     }
   });
 
-  // Notify each portal when another bridge instance changes shared storage.
+  // Notify portals whenever shared storage changes.
   window.addEventListener("storage", function (event) {
+    if (window.parent === window || !parentOrigin) return;
+
     if (event.key === QUEUE_KEY) {
-      if (window.parent !== window) {
-        sendQueue(window.parent, "*", readQueue());
-      }
+      sendQueue(
+        window.parent,
+        parentOrigin,
+        readQueue()
+      );
       return;
     }
 
-    if (event.key && window.parent !== window) {
-      window.parent.postMessage(
-        {
-          key: event.key,
-          value: event.newValue
-        },
-        "*"
+    if (event.key) {
+      sendKeyValue(
+        window.parent,
+        parentOrigin,
+        event.key,
+        event.newValue
       );
     }
   });
 
-  // Tell the parent that the bridge is ready.
-  if (window.parent !== window) {
-    window.parent.postMessage({ type: "lc-ready" }, "*");
+  // Notify parent when the bridge is ready.
+  if (window.parent !== window && parentOrigin) {
+    window.parent.postMessage(
+      { type: "lc-ready" },
+      parentOrigin
+    );
   }
 })();
 </script>

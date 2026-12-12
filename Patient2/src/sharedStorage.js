@@ -1,13 +1,12 @@
-
-const BRIDGE_ORIGIN =
-  import.meta.env.VITE_BRIDGE_ORIGIN || "http://localhost:5173";
+const BRIDGE_ORIGIN = import.meta.env.PROD
+  ? window.location.origin
+  : "http://localhost:5173";
 
 const BRIDGE_URL = `${BRIDGE_ORIGIN}/bridge.html`;
 
 const frame = document.createElement("iframe");
 frame.src = BRIDGE_URL;
 frame.style.display = "none";
-document.body.appendChild(frame);
 
 const handlers = {};
 let frameLoaded = false;
@@ -36,9 +35,13 @@ function send(message) {
 }
 
 window.addEventListener("message", (event) => {
-  if (event.origin !== BRIDGE_ORIGIN) return;
+  if (
+    event.origin !== BRIDGE_ORIGIN ||
+    event.source !== frame.contentWindow
+  ) return;
 
   const { key, value } = event.data || {};
+
   if (!key || !handlers[key]) return;
 
   let parsedValue = value;
@@ -54,8 +57,11 @@ window.addEventListener("message", (event) => {
   handlers[key](parsedValue);
 });
 
+document.body.appendChild(frame);
+
 export function getSharedData(key, callback) {
   handlers[key] = callback;
+
   send({ type: "get", key });
 }
 
@@ -89,6 +95,7 @@ export function syncWithStore(store, key, getData, setData) {
     if (json === last) return;
 
     last = json;
+
     setSharedData(key, JSON.parse(json));
   });
 }

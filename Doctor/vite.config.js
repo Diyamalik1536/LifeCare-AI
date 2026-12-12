@@ -1,9 +1,13 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Vite configuration file
-// This tells Vite to use React
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [react()],
-  server: { port: 5175, strictPort: true },
-})
+
+  base: command === 'build' ? '/doctor/' : '/',
+
+  server: {
+    port: 5175,
+    strictPort: true
+  },
+}))

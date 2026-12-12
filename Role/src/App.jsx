@@ -1,8 +1,16 @@
 import "./App.css";
 
-const PATIENT_URL = import.meta.env.VITE_PATIENT_URL || "http://localhost:5174/";
-const DOCTOR_URL = import.meta.env.VITE_DOCTOR_URL || "http://localhost:5175/";
-const DONOR_URL = import.meta.env.VITE_DONOR_URL || "http://localhost:5176/";
+const PATIENT_URL = import.meta.env.PROD
+  ? "/patient/"
+  : "http://localhost:5174/";
+
+const DOCTOR_URL = import.meta.env.PROD
+  ? "/doctor/"
+  : "http://localhost:5175/";
+
+const DONOR_URL = import.meta.env.PROD
+  ? "/donor/"
+  : "http://localhost:5176/";
 
 function App() {
   return (
