@@ -1,39 +1,39 @@
 import { useMemo, useState } from "react";
 import Header from "../shared/Header";
 import Sidebar from "../shared/Sidebar";
+import Modal from "../shared/Modal";
+import ConfirmModal from "../shared/ConfirmModal";
+import { useToast } from "../shared/Toast";
 import { getQueueInfo, getLocalDateString, sortQueue } from "../queue/queueUtils";
+import {
+  DOCTORS,
+  TIME_SLOTS,
+  OPEN_STATUSES,
+  formatDate,
+  formatTime,
+  getAppointmentTab,
+  getSlotIssue,
+  matchesSearch,
+  validateBooking,
+  validateSlot,
+} from "./appointmentUtils";
 import "./Appointments.css";
 
-const DOCTORS = [
-  { name: "Dr. Rahul Sharma", specialization: "General Physician" },
-  { name: "Dr. Priya Mehta", specialization: "Dermatologist" },
-  { name: "Dr. Amit Verma", specialization: "Cardiologist" },
-  { name: "Dr. Neha Kapoor", specialization: "Pediatrician" },
-  { name: "Dr. Arjun Singh", specialization: "Orthopedic" },
+const TABS = [
+  { key: "upcoming", label: "Upcoming" },
+  { key: "completed", label: "Completed" },
+  { key: "closed", label: "Cancelled / Missed" },
 ];
 
-const TIME_SLOTS = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30"];
-const FILTERS = ["All", "Pending", "Confirmed", "Rejected", "Completed", "Cancelled"];
-
-function formatDate(dateValue) {
-  if (!dateValue) return "Date not selected";
-  const date = new Date(`${dateValue}T00:00:00`);
-  if (Number.isNaN(date.getTime())) return dateValue;
-  return date.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-function formatTime(timeValue) {
-  if (!timeValue) return "";
-  const [hour, minute] = timeValue.split(":").map(Number);
-  if (Number.isNaN(hour) || Number.isNaN(minute)) return timeValue;
-  const date = new Date();
-  date.setHours(hour, minute, 0, 0);
-  return date.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-}
+const EMPTY_FORM = {
+  patientName: "",
+  doctor: "",
+  specialization: "",
+  date: "",
+  time: "",
+  mode: "Hospital Visit",
+  symptoms: "",
+};
 
 function QueueBadge({ item, info }) {
   if (item.token == null) return null;
@@ -65,129 +65,202 @@ function getQueuePosition(appointment, appointments) {
   ).length;
 }
 
-function Appointments({ appointments, addAppointment, updateAppointment, rescheduleAppointment, cancelAppointment }) {
+function FieldError({ message }) {
+  return message ? <span className="field-error" role="alert">{message}</span> : null;
+}
+
+function slotLabel(time, issue) {
+  if (issue === "booked") return `${formatTime(time)} — booked`;
+  if (issue === "past") return `${formatTime(time)} — passed`;
+  return formatTime(time);
+}
+
+function Appointments({ appointments, addAppointment, rescheduleAppointment, cancelAppointment }) {
+  const toast = useToast();
+
+  // list controls
+  const [activeTab, setActiveTab] = useState("upcoming");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [modeFilter, setModeFilter] = useState("All");
+
+  // booking
   const [showBookingForm, setShowBookingForm] = useState(false);
-  const [activeFilter, setActiveFilter] = useState("All");
-  const [editingId, setEditingId] = useState(null);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const [form, setForm] = useState({
-    patientName: "",
-    doctor: "",
-    specialization: "",
-    date: "",
-    time: "",
-    mode: "Hospital Visit",
-    symptoms: "",
-  });
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [formErrors, setFormErrors] = useState({});
+  const [pendingBooking, setPendingBooking] = useState(null);
+
+  // reschedule / cancel
+  const [rescheduleTarget, setRescheduleTarget] = useState(null);
   const [editForm, setEditForm] = useState({ date: "", time: "" });
+  const [editErrors, setEditErrors] = useState({});
+  const [cancelTarget, setCancelTarget] = useState(null);
+
+  /* ---------- derived list ---------- */
+
+  const today = getLocalDateString();
+
+  const tabCounts = useMemo(() => {
+    const counts = { upcoming: 0, completed: 0, closed: 0 };
+    appointments.forEach((item) => {
+      counts[getAppointmentTab(item, today)] += 1;
+    });
+    return counts;
+  }, [appointments, today]);
+
+  const tabItems = useMemo(
+    () => appointments.filter((item) => getAppointmentTab(item, today) === activeTab),
+    [appointments, activeTab, today]
+  );
+
+  const statusOptions = useMemo(
+    () => ["All", ...Array.from(new Set(tabItems.map((item) => item.status)))],
+    [tabItems]
+  );
+  // if the chosen status no longer exists in this tab (e.g. last one was cancelled), fall back to All
+  const effectiveStatus = statusOptions.includes(statusFilter) ? statusFilter : "All";
 
   const visibleAppointments = useMemo(() => {
-    const filtered = activeFilter === "All"
-      ? appointments
-      : appointments.filter((appointment) => appointment.status === activeFilter);
-    const closed = (item) => item.status === "Cancelled" || item.status === "Completed";
-    // open appointments first (by date, then queue token), closed ones last
-    return sortQueue(filtered).sort((a, b) => Number(closed(a)) - Number(closed(b)));
-  }, [appointments, activeFilter]);
+    const filtered = tabItems.filter(
+      (item) =>
+        (effectiveStatus === "All" || item.status === effectiveStatus) &&
+        (modeFilter === "All" || (item.mode || "Hospital Visit") === modeFilter) &&
+        matchesSearch(item, search)
+    );
+    const sorted = sortQueue(filtered); // date, then queue token (oldest first)
+    return activeTab === "upcoming" ? sorted : sorted.reverse(); // history: newest first
+  }, [tabItems, effectiveStatus, modeFilter, search, activeTab]);
+
+  const hasActiveFilters = search.trim() !== "" || effectiveStatus !== "All" || modeFilter !== "All";
+
+  const clearFilters = () => {
+    setSearch("");
+    setStatusFilter("All");
+    setModeFilter("All");
+  };
+
+  const changeTab = (tab) => {
+    setActiveTab(tab);
+    setStatusFilter("All");
+  };
+
+  /* ---------- booking ---------- */
 
   const setField = (field, value) => {
-    setForm((current) => ({ ...current, [field]: value }));
-    if (field === "doctor") {
-      const selectedDoctor = DOCTORS.find((doctor) => doctor.name === value);
-      setForm((current) => ({
-        ...current,
-        doctor: value,
-        specialization: selectedDoctor?.specialization || "",
-      }));
-    }
-  };
-
-  const resetForm = () => {
-    setForm({ patientName: "", doctor: "", specialization: "", date: "", time: "", mode: "Hospital Visit", symptoms: "" });
-  };
-
-  const handleBook = (event) => {
-    event.preventDefault();
-    setError("");
-    setMessage("");
-
-    if (form.date < getLocalDateString()) {
-      setError("Please choose today or a future date.");
-      return;
-    }
-
-    const slotTaken = appointments.some((appointment) =>
-      appointment.status !== "Cancelled" &&
-      appointment.status !== "Rejected" &&
-      appointment.status !== "Completed" &&
-      appointment.doctor === form.doctor &&
-      appointment.date === form.date &&
-      appointment.time === form.time
-    );
-
-    if (slotTaken) {
-      setError("This doctor already has an appointment at that time. Please choose another slot.");
-      return;
-    }
-
-    addAppointment({
-      ...form,
-      patientName: form.patientName.trim() || "User",
+    setForm((current) => {
+      const next = { ...current, [field]: value };
+      if (field === "doctor") {
+        next.specialization = DOCTORS.find((doctor) => doctor.name === value)?.specialization || "";
+      }
+      return next;
     });
-    resetForm();
-    setShowBookingForm(false);
-    setActiveFilter("All");
-    setMessage("Request sent to the doctor. Status: Pending until the doctor accepts or rejects it.");
-    setMessage("You have joined the queue. The doctor will see your request now.");
+    // clear this field's error as soon as the user edits it (slot errors depend on doctor/date too)
+    setFormErrors((current) => {
+      if (!current[field] && !current.time) return current;
+      const next = { ...current, [field]: undefined };
+      if (field === "doctor" || field === "date") next.time = undefined;
+      return next;
+    });
   };
 
-  const startReschedule = (appointment) => {
-    setEditingId(appointment.id);
-    setEditForm({ date: appointment.date, time: appointment.time });
-    setError("");
-    setMessage("");
-  };
-
-  const handleReschedule = (event, appointment) => {
+  const handleBookSubmit = (event) => {
     event.preventDefault();
-    setError("");
-    setMessage("");
+    const errors = validateBooking(form, appointments);
+    setFormErrors(errors);
 
-    if (editForm.date < getLocalDateString()) {
-      setError("Please choose today or a future date.");
+    if (Object.keys(errors).length > 0) {
+      toast.error("Please fix the highlighted fields.");
+      return;
+    }
+    setPendingBooking({ ...form, patientName: form.patientName.trim() });
+  };
+
+  const confirmBooking = () => {
+    // re-check: the shared queue may have changed while the dialog was open
+    const errors = validateSlot(pendingBooking, appointments);
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      setPendingBooking(null);
+      toast.error(errors.time || errors.date);
       return;
     }
 
-    const slotTaken = appointments.some((other) =>
-      other.id !== appointment.id &&
-      other.status !== "Cancelled" &&
-      other.status !== "Rejected" &&
-      other.status !== "Completed" &&
-      other.doctor === appointment.doctor &&
-      other.date === editForm.date &&
-      other.time === editForm.time
+    addAppointment(pendingBooking);
+    setPendingBooking(null);
+    setForm(EMPTY_FORM);
+    setFormErrors({});
+    setShowBookingForm(false);
+    changeTab("upcoming");
+    clearFilters();
+    toast.success(`Request sent to ${pendingBooking.doctor}. You have joined the queue.`);
+  };
+
+  const toggleBookingForm = () => {
+    setShowBookingForm((current) => !current);
+    setFormErrors({});
+  };
+
+  /* ---------- reschedule ---------- */
+
+  const openReschedule = (appointment) => {
+    setRescheduleTarget(appointment);
+    // default to today if the old date has passed
+    setEditForm({
+      date: appointment.date < today ? today : appointment.date,
+      time: appointment.time,
+    });
+    setEditErrors({});
+  };
+
+  const closeReschedule = () => {
+    setRescheduleTarget(null);
+    setEditErrors({});
+  };
+
+  const confirmReschedule = () => {
+    const errors = validateSlot(
+      { doctor: rescheduleTarget.doctor, ...editForm },
+      appointments,
+      rescheduleTarget.id
     );
 
-    if (slotTaken) {
-      setError("This doctor already has an appointment at that time. Please choose another slot.");
+    if (
+      !errors.date &&
+      !errors.time &&
+      editForm.date === rescheduleTarget.date &&
+      editForm.time === rescheduleTarget.time
+    ) {
+      errors.time = "Choose a different date or time to reschedule.";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setEditErrors(errors);
       return;
     }
 
-    // Rescheduling puts the request at the end of the doctor's queue again
-    updateAppointment(appointment.id, { ...editForm, status: "Pending", requestedAt: Date.now() });
-    rescheduleAppointment(appointment.id, editForm.date, editForm.time);
-    setEditingId(null);
-    setMessage("Appointment rescheduled. You are now at the end of the queue for the new date.");
+    rescheduleAppointment(rescheduleTarget.id, editForm.date, editForm.time);
+    toast.success(
+      `Rescheduled to ${formatDate(editForm.date)} at ${formatTime(editForm.time)}. Waiting for the doctor to confirm.`
+    );
+    closeReschedule();
+    changeTab("upcoming");
   };
 
-  const handleCancel = (appointment) => {
-    const shouldCancel = window.confirm(`Cancel your appointment with ${appointment.doctor}?`);
-    if (!shouldCancel) return;
-    cancelAppointment(appointment.id);
-    setMessage("Appointment cancelled.");
-    setError("");
+  /* ---------- cancel ---------- */
+
+  const confirmCancel = () => {
+    cancelAppointment(cancelTarget.id);
+    toast.success(`Appointment with ${cancelTarget.doctor} cancelled.`);
+    setCancelTarget(null);
   };
+
+  /* ---------- render ---------- */
+
+  const emptyTitle = {
+    upcoming: "No upcoming appointments",
+    completed: "No completed appointments yet",
+    closed: "No cancelled or missed appointments",
+  }[activeTab];
 
   return (
     <div className="app-layout">
@@ -201,24 +274,13 @@ function Appointments({ appointments, addAppointment, updateAppointment, resched
               <h1>Smart Appointment Booking</h1>
               <p>Book, view, reschedule and manage your doctor appointments.</p>
             </div>
-            <button
-              className="btn btn-primary"
-              type="button"
-              onClick={() => {
-                setShowBookingForm((current) => !current);
-                setError("");
-                setMessage("");
-              }}
-            >
+            <button className="btn btn-primary" type="button" onClick={toggleBookingForm}>
               {showBookingForm ? "Close Form" : "+ Book Appointment"}
             </button>
           </div>
 
-          {message && <div className="appt-feedback success" role="status">{message}</div>}
-          {error && <div className="appt-feedback error" role="alert">{error}</div>}
-
           {showBookingForm && (
-            <form className="surface-card book-form" onSubmit={handleBook}>
+            <form className="surface-card book-form" onSubmit={handleBookSubmit} noValidate>
               <div className="form-heading">
                 <div>
                   <h2>Book a new appointment</h2>
@@ -228,60 +290,79 @@ function Appointments({ appointments, addAppointment, updateAppointment, resched
               </div>
 
               <div className="booking-grid">
-                <label>
-                  Patient name
+                <label className={formErrors.patientName ? "has-error" : ""}>
+                  Patient name <span className="required-mark">*</span>
                   <input
                     type="text"
                     value={form.patientName}
                     onChange={(event) => setField("patientName", event.target.value)}
                     placeholder="Enter patient name"
                     maxLength={80}
+                    aria-invalid={Boolean(formErrors.patientName)}
                   />
+                  <FieldError message={formErrors.patientName} />
                 </label>
 
-                <label>
+                <label className={formErrors.doctor ? "has-error" : ""}>
                   Select doctor <span className="required-mark">*</span>
                   <select
                     value={form.doctor}
                     onChange={(event) => setField("doctor", event.target.value)}
-                    required
+                    aria-invalid={Boolean(formErrors.doctor)}
                   >
                     <option value="">Choose a doctor</option>
                     {DOCTORS.map((doctor) => (
-                      <option key={doctor.name} value={doctor.name}>{doctor.name} — {doctor.specialization}</option>
+                      <option key={doctor.name} value={doctor.name}>
+                        {doctor.name} — {doctor.specialization}
+                      </option>
                     ))}
                   </select>
+                  <FieldError message={formErrors.doctor} />
                 </label>
 
-                <label>
+                <label className={formErrors.date ? "has-error" : ""}>
                   Appointment date <span className="required-mark">*</span>
                   <input
                     type="date"
                     value={form.date}
-                    min={getLocalDateString()}
+                    min={today}
                     onChange={(event) => setField("date", event.target.value)}
-                    required
+                    aria-invalid={Boolean(formErrors.date)}
                   />
+                  <FieldError message={formErrors.date} />
                 </label>
 
-                <label>
+                <label className={formErrors.time ? "has-error" : ""}>
                   Time slot <span className="required-mark">*</span>
-                  <select value={form.time} onChange={(event) => setField("time", event.target.value)} required>
+                  <select
+                    value={form.time}
+                    onChange={(event) => setField("time", event.target.value)}
+                    aria-invalid={Boolean(formErrors.time)}
+                  >
                     <option value="">Choose a time</option>
-                    {TIME_SLOTS.map((time) => <option key={time} value={time}>{formatTime(time)}</option>)}
+                    {TIME_SLOTS.map((time) => {
+                      const issue = getSlotIssue(time, form, appointments);
+                      return (
+                        <option key={time} value={time} disabled={Boolean(issue)}>
+                          {slotLabel(time, issue)}
+                        </option>
+                      );
+                    })}
                   </select>
+                  <FieldError message={formErrors.time} />
                 </label>
 
-                <label className="booking-mode-field">
+                <label className={`booking-mode-field ${formErrors.mode ? "has-error" : ""}`}>
                   Consultation mode <span className="required-mark">*</span>
-                  <select value={form.mode} onChange={(event) => setField("mode", event.target.value)} required>
+                  <select value={form.mode} onChange={(event) => setField("mode", event.target.value)}>
                     <option>Hospital Visit</option>
                     <option>Online Consultation</option>
                   </select>
+                  <FieldError message={formErrors.mode} />
                 </label>
               </div>
 
-              <label className="booking-mode-field">
+              <label className={`booking-mode-field ${formErrors.symptoms ? "has-error" : ""}`}>
                 Reason / symptoms (shown to the doctor)
                 <textarea
                   value={form.symptoms}
@@ -290,11 +371,13 @@ function Appointments({ appointments, addAppointment, updateAppointment, resched
                   rows={2}
                   maxLength={300}
                 />
+                <span className="field-hint">{form.symptoms.length}/300</span>
+                <FieldError message={formErrors.symptoms} />
               </label>
 
               <div className="booking-form-footer">
                 <p><span className="required-mark">*</span> Required fields</p>
-                <button className="btn btn-primary" type="submit">Confirm Booking</button>
+                <button className="btn btn-primary" type="submit">Review &amp; Book</button>
               </div>
             </form>
           )}
@@ -304,89 +387,259 @@ function Appointments({ appointments, addAppointment, updateAppointment, resched
               <h2>Your appointments</h2>
               <p>{appointments.length} appointment{appointments.length === 1 ? "" : "s"} saved</p>
             </div>
-            <div className="filter-row" aria-label="Filter appointments">
-              {FILTERS.map((filter) => (
-                <button
-                  type="button"
-                  key={filter}
-                  className={`filter-chip ${activeFilter === filter ? "active" : ""}`}
-                  onClick={() => setActiveFilter(filter)}
-                >
-                  {filter}
-                  {filter === "All" ? ` (${appointments.length})` : ` (${appointments.filter((appointment) => appointment.status === filter).length})`}
-                </button>
-              ))}
-            </div>
           </div>
 
-          <div className="appointments-list">
-            {visibleAppointments.map((appointment) => (
-              <article className="surface-card appt-card" key={appointment.id}>
-                <div className="appt-main">
-                  <div className="doctor-icon" aria-hidden="true">👨‍⚕️</div>
-                  <div className="appt-info">
-                    <h3>{appointment.doctor}</h3>
-                    <p>{appointment.specialization || "General Consultation"}</p>
-                    <div className="appt-meta">
-                      <span>📅 {formatDate(appointment.date)}</span>
-                      <span>🕒 {formatTime(appointment.time)}</span>
-                      <span>📍 {appointment.mode || "Hospital Visit"}</span>
-                    </div>
-                    {appointment.status === "Pending" && (
-                      <p className="queue-note">⏳ Waiting for the doctor · Queue position #{getQueuePosition(appointment, appointments)}</p>
-                    )}
-                    {appointment.status === "Rejected" && (
-                      <p className="queue-note rejected">The doctor could not accept this request. Please book another slot.</p>
-                    )}
-                    <QueueBadge item={appointment} info={getQueueInfo(appointments, appointment)} />
-                    {appointment.patientName && appointment.patientName !== "User" && (
-                      <p className="patient-name">Patient: {appointment.patientName}</p>
-                    )}
-                  </div>
-                  <span className={`status-pill ${String(appointment.status).toLowerCase()}`}>
-                    {appointment.status}
-                  </span>
-                </div>
-
-                {editingId === appointment.id ? (
-                  <form className="reschedule-form" onSubmit={(event) => handleReschedule(event, appointment)}>
-                    <label>
-                      New date
-                      <input type="date" min={getLocalDateString()} value={editForm.date} onChange={(event) => setEditForm((current) => ({ ...current, date: event.target.value }))} required />
-                    </label>
-                    <label>
-                      New time
-                      <select value={editForm.time} onChange={(event) => setEditForm((current) => ({ ...current, time: event.target.value }))} required>
-                        {TIME_SLOTS.map((time) => <option key={time} value={time}>{formatTime(time)}</option>)}
-                      </select>
-                    </label>
-                    <button type="submit" className="btn btn-primary">Save Changes</button>
-                    <button type="button" className="btn btn-secondary" onClick={() => setEditingId(null)}>Keep Current</button>
-                  </form>
-                ) : (
-                  ["Pending", "Confirmed", "Upcoming"].includes(appointment.status) && (
-                    <div className="appt-actions">
-                      <button type="button" className="btn btn-secondary" onClick={() => startReschedule(appointment)}>Reschedule</button>
-                      <button type="button" className="btn btn-danger" onClick={() => handleCancel(appointment)}>Cancel Appointment</button>
-                    </div>
-                  )
-                )}
-              </article>
+          <div className="appt-tabs" role="tablist" aria-label="Appointment categories">
+            {TABS.map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.key}
+                className={`appt-tab ${activeTab === tab.key ? "active" : ""}`}
+                onClick={() => changeTab(tab.key)}
+              >
+                {tab.label}
+                <span className="appt-tab-count">{tabCounts[tab.key]}</span>
+              </button>
             ))}
+          </div>
+
+          <div className="appt-toolbar">
+            <div className="appt-search">
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search by doctor, specialty, patient, symptoms, date…"
+                aria-label="Search appointments"
+              />
+            </div>
+            <select
+              value={effectiveStatus}
+              onChange={(event) => setStatusFilter(event.target.value)}
+              aria-label="Filter by status"
+            >
+              {statusOptions.map((status) => (
+                <option key={status} value={status}>
+                  {status === "All" ? "All statuses" : status}
+                </option>
+              ))}
+            </select>
+            <select
+              value={modeFilter}
+              onChange={(event) => setModeFilter(event.target.value)}
+              aria-label="Filter by consultation mode"
+            >
+              <option value="All">All modes</option>
+              <option value="Hospital Visit">Hospital Visit</option>
+              <option value="Online Consultation">Online Consultation</option>
+            </select>
+            {hasActiveFilters && (
+              <button type="button" className="btn btn-secondary" onClick={clearFilters}>
+                Clear
+              </button>
+            )}
+          </div>
+
+          {hasActiveFilters && (
+            <p className="appt-result-count" role="status">
+              Showing {visibleAppointments.length} of {tabItems.length}
+            </p>
+          )}
+
+          <div className="appointments-list">
+            {visibleAppointments.map((appointment) => {
+              const isOpen = OPEN_STATUSES.includes(appointment.status);
+              const datePassed = isOpen && appointment.date < today;
+
+              return (
+                <article className="surface-card appt-card" key={appointment.id}>
+                  <div className="appt-main">
+                    <div className="doctor-icon" aria-hidden="true">👨‍⚕️</div>
+                    <div className="appt-info">
+                      <h3>{appointment.doctor}</h3>
+                      <p>{appointment.specialization || "General Consultation"}</p>
+                      <div className="appt-meta">
+                        <span>📅 {formatDate(appointment.date)}</span>
+                        <span>🕒 {formatTime(appointment.time)}</span>
+                        <span>📍 {appointment.mode || "Hospital Visit"}</span>
+                      </div>
+                      {appointment.status === "Pending" && !datePassed && (
+                        <p className="queue-note">
+                          ⏳ Waiting for the doctor · Queue position #{getQueuePosition(appointment, appointments)}
+                        </p>
+                      )}
+                      {datePassed && (
+                        <p className="queue-note rejected">
+                          This appointment date has passed. Reschedule it or cancel it.
+                        </p>
+                      )}
+                      {appointment.status === "Rejected" && (
+                        <p className="queue-note rejected">
+                          The doctor could not accept this request. Please book another slot.
+                        </p>
+                      )}
+                      <QueueBadge item={appointment} info={getQueueInfo(appointments, appointment)} />
+                      {appointment.patientName && appointment.patientName !== "User" && (
+                        <p className="patient-name">Patient: {appointment.patientName}</p>
+                      )}
+                    </div>
+                    <span className={`status-pill ${String(appointment.status).toLowerCase()}`}>
+                      {appointment.status}
+                    </span>
+                  </div>
+
+                  {isOpen && (
+                    <div className="appt-actions">
+                      <button type="button" className="btn btn-secondary" onClick={() => openReschedule(appointment)}>
+                        Reschedule
+                      </button>
+                      <button type="button" className="btn btn-danger" onClick={() => setCancelTarget(appointment)}>
+                        Cancel Appointment
+                      </button>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
 
             {visibleAppointments.length === 0 && (
               <div className="surface-card appt-empty">
                 <div className="empty-calendar">📅</div>
-                <h3>No {activeFilter === "All" ? "appointments" : activeFilter.toLowerCase() + " appointments"} found</h3>
-                <p>Book an appointment with a doctor to see it listed here.</p>
-                {activeFilter === "All" && (
-                  <button type="button" className="btn btn-primary" onClick={() => setShowBookingForm(true)}>Book Appointment</button>
+                {hasActiveFilters ? (
+                  <>
+                    <h3>No appointments match your search</h3>
+                    <p>Try a different keyword or clear the filters.</p>
+                    <button type="button" className="btn btn-secondary" onClick={clearFilters}>
+                      Clear filters
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <h3>{emptyTitle}</h3>
+                    <p>
+                      {activeTab === "upcoming"
+                        ? "Book an appointment with a doctor to see it listed here."
+                        : "Appointments will appear here once they move to this list."}
+                    </p>
+                    {activeTab === "upcoming" && (
+                      <button type="button" className="btn btn-primary" onClick={() => setShowBookingForm(true)}>
+                        Book Appointment
+                      </button>
+                    )}
+                  </>
                 )}
               </div>
             )}
           </div>
         </section>
       </main>
+
+      {/* Confirm booking */}
+      <ConfirmModal
+        open={Boolean(pendingBooking)}
+        title="Confirm your booking"
+        message="Please check the details below. The request goes to the doctor and you join the end of their queue."
+        confirmLabel="Confirm Booking"
+        cancelLabel="Edit Details"
+        onConfirm={confirmBooking}
+        onCancel={() => setPendingBooking(null)}
+      >
+        {pendingBooking && (
+          <dl className="lc-modal-summary">
+            <dt>Patient</dt><dd>{pendingBooking.patientName}</dd>
+            <dt>Doctor</dt><dd>{pendingBooking.doctor} ({pendingBooking.specialization})</dd>
+            <dt>Date</dt><dd>{formatDate(pendingBooking.date)}</dd>
+            <dt>Time</dt><dd>{formatTime(pendingBooking.time)}</dd>
+            <dt>Mode</dt><dd>{pendingBooking.mode}</dd>
+            {pendingBooking.symptoms.trim() && (<><dt>Reason</dt><dd>{pendingBooking.symptoms.trim()}</dd></>)}
+          </dl>
+        )}
+      </ConfirmModal>
+
+      {/* Reschedule */}
+      <Modal
+        open={Boolean(rescheduleTarget)}
+        title="Reschedule appointment"
+        onClose={closeReschedule}
+        footer={
+          <>
+            <button type="button" className="lc-btn lc-btn-secondary" onClick={closeReschedule}>
+              Keep Current
+            </button>
+            <button type="button" className="lc-btn lc-btn-primary" onClick={confirmReschedule}>
+              Confirm Reschedule
+            </button>
+          </>
+        }
+      >
+        {rescheduleTarget && (
+          <>
+            <p className="lc-modal-text">
+              {rescheduleTarget.doctor} · currently {formatDate(rescheduleTarget.date)} at{" "}
+              {formatTime(rescheduleTarget.time)}. After rescheduling, the doctor must confirm
+              again and you join the end of the queue for the new date.
+            </p>
+            <div className="lc-modal-form">
+              <label className={editErrors.date ? "has-error" : ""}>
+                New date
+                <input
+                  type="date"
+                  min={today}
+                  value={editForm.date}
+                  onChange={(event) => {
+                    setEditForm((current) => ({ ...current, date: event.target.value }));
+                    setEditErrors({});
+                  }}
+                />
+                <FieldError message={editErrors.date} />
+              </label>
+              <label className={editErrors.time ? "has-error" : ""}>
+                New time
+                <select
+                  value={editForm.time}
+                  onChange={(event) => {
+                    setEditForm((current) => ({ ...current, time: event.target.value }));
+                    setEditErrors({});
+                  }}
+                >
+                  {TIME_SLOTS.map((time) => {
+                    const issue = getSlotIssue(
+                      time,
+                      { doctor: rescheduleTarget.doctor, date: editForm.date },
+                      appointments,
+                      rescheduleTarget.id
+                    );
+                    return (
+                      <option key={time} value={time} disabled={Boolean(issue)}>
+                        {slotLabel(time, issue)}
+                      </option>
+                    );
+                  })}
+                </select>
+                <FieldError message={editErrors.time} />
+              </label>
+            </div>
+          </>
+        )}
+      </Modal>
+
+      {/* Cancel */}
+      <ConfirmModal
+        open={Boolean(cancelTarget)}
+        title="Cancel this appointment?"
+        message={
+          cancelTarget
+            ? `Your appointment with ${cancelTarget.doctor} on ${formatDate(cancelTarget.date)} at ${formatTime(cancelTarget.time)} will be cancelled and you will leave the queue. This cannot be undone.`
+            : ""
+        }
+        confirmLabel="Yes, Cancel Appointment"
+        cancelLabel="Keep Appointment"
+        tone="danger"
+        onConfirm={confirmCancel}
+        onCancel={() => setCancelTarget(null)}
+      />
     </div>
   );
 }

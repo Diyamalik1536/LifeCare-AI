@@ -1,0 +1,198 @@
+/* ---------- Modal / confirmation dialogs ---------- */
+
+.lc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(32, 54, 77, 0.45);
+  animation: lc-fade-in 0.15s ease-out;
+}
+
+.lc-modal {
+  width: min(480px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: #FFFFFF;
+  border: 1px solid #E1E7ED;
+  border-radius: 12px;
+  box-shadow: 0 18px 48px rgba(32, 54, 77, 0.28);
+  color: #344457;
+  outline: none;
+  animation: lc-pop-in 0.18s ease-out;
+}
+
+.lc-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px 0;
+}
+
+.lc-modal-header h2 {
+  margin: 0;
+  color: #20364D;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.2px;
+}
+
+.lc-modal-close {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #748193;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lc-modal-close:hover {
+  background: #F1F5F8;
+  color: #20364D;
+}
+
+.lc-modal-body {
+  padding: 14px 22px 4px;
+}
+
+.lc-modal-text {
+  margin: 0 0 14px;
+  color: #5B6B7D;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.lc-modal-summary {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 0 0 14px;
+  padding: 13px 15px;
+  background: #F6F9FB;
+  border: 1px solid #E3EAF0;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.lc-modal-summary dt {
+  color: #748193;
+  font-weight: 600;
+}
+
+.lc-modal-summary dd {
+  margin: 0;
+  color: #20364D;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.lc-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 22px 20px;
+}
+
+/* form fields used inside a modal (reschedule) */
+.lc-modal-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.lc-modal-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #405267;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lc-modal-form input,
+.lc-modal-form select {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 1px solid #D5DEE7;
+  border-radius: 7px;
+  background: #FFFFFF;
+  color: #20364D;
+  font: inherit;
+  font-size: 13px;
+}
+
+.lc-modal-form input:focus,
+.lc-modal-form select:focus {
+  outline: 2px solid #6D9BB5;
+  outline-offset: 1px;
+}
+
+.lc-modal-form .has-error input,
+.lc-modal-form .has-error select {
+  border-color: #D1555C;
+}
+
+.lc-modal-form .field-error {
+  color: #B24F56;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Buttons (modal lives outside .appointments-page, so it has its own) */
+.lc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.lc-btn:focus-visible {
+  outline: 2px solid #6D9BB5;
+  outline-offset: 2px;
+}
+
+.lc-btn-primary { color: #FFFFFF; background: #426780; border-color: #426780; }
+.lc-btn-primary:hover { background: #35566E; border-color: #35566E; }
+
+.lc-btn-secondary { color: #40566A; background: #FFFFFF; border-color: #D5DEE7; }
+.lc-btn-secondary:hover { color: #20364D; background: #F1F5F8; border-color: #BFCBD7; }
+
+.lc-btn-danger { color: #FFFFFF; background: #B24F56; border-color: #B24F56; }
+.lc-btn-danger:hover { background: #983F46; border-color: #983F46; }
+
+@keyframes lc-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes lc-pop-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 520px) {
+  .lc-modal-form { grid-template-columns: minmax(0, 1fr); }
+  .lc-modal-footer { flex-direction: column-reverse; }
+  .lc-modal-footer .lc-btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-modal-backdrop, .lc-modal { animation: none; }
+}

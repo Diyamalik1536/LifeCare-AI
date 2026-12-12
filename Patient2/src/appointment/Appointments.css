@@ -719,3 +719,138 @@
   resize: vertical;
   box-sizing: border-box;
 }
+/* ---------- Tabs ---------- */
+
+.appointments-page .appt-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 16px;
+  border-bottom: 1px solid #E1E7ED;
+  overflow-x: auto;
+}
+
+.appointments-page .appt-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #748193;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.appointments-page .appt-tab:hover {
+  color: #20364D;
+}
+
+.appointments-page .appt-tab.active {
+  color: #35566E;
+  border-bottom-color: #426780;
+}
+
+.appointments-page .appt-tab:focus-visible {
+  outline: 2px solid #6D9BB5;
+  outline-offset: -2px;
+}
+
+.appointments-page .appt-tab-count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #EEF2F6;
+  color: #526A80;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.appointments-page .appt-tab.active .appt-tab-count {
+  background: #DCE8F0;
+  color: #35566E;
+}
+
+/* ---------- Search & filter toolbar ---------- */
+
+.appointments-page .appt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.appointments-page .appt-search {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.appointments-page .appt-toolbar input,
+.appointments-page .appt-toolbar select {
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px solid #D5DEE7;
+  border-radius: 7px;
+  background: #FFFFFF;
+  color: #20364D;
+  font: inherit;
+  font-size: 13px;
+}
+
+.appointments-page .appt-search input {
+  display: block;
+  width: 100%;
+}
+
+.appointments-page .appt-toolbar input:focus,
+.appointments-page .appt-toolbar select:focus {
+  outline: 2px solid #6D9BB5;
+  outline-offset: 1px;
+}
+
+.appointments-page .appt-result-count {
+  margin: -6px 0 14px;
+  color: #748193;
+  font-size: 12px;
+}
+
+/* ---------- Form validation ---------- */
+
+.appointments-page .field-error {
+  color: #B24F56;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.appointments-page .field-hint {
+  align-self: flex-end;
+  color: #8A97A6;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.appointments-page .has-error input,
+.appointments-page .has-error select,
+.appointments-page .has-error textarea {
+  border-color: #D1555C;
+  background: #FFFBFB;
+}
+
+.appointments-page select option:disabled {
+  color: #A4AFBB;
+}
+
+@media (max-width: 650px) {
+  .appointments-page .appt-toolbar select,
+  .appointments-page .appt-toolbar .btn {
+    flex: 1 1 140px;
+  }
+}
