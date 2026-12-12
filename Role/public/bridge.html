@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html>
 <head>
@@ -10,9 +9,19 @@
 (function () {
   const QUEUE_KEY = "lifecare_shared_queue_v1";
 
-  // Allow only local LifeCare portals.
+  // Allow local and deployed LifeCare portals.
   function isAllowedOrigin(origin) {
-    return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+    const allowedOrigins = [
+      "https://life-care-ai-ruddy.vercel.app",
+      "https://life-care-ai-8jal.vercel.app",
+      "https://life-care-ai-ur5j.vercel.app",
+      "https://life-care-ai-eh86.vercel.app"
+    ];
+
+    return (
+      allowedOrigins.includes(origin) ||
+      /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
+    );
   }
 
   function readQueue() {
