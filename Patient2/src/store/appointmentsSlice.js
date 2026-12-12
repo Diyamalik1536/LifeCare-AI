@@ -1,12 +1,15 @@
 import { createSlice, current } from "@reduxjs/toolkit";
 import { loadLocalQueue } from "../queue/sharedStorage";
-import { mergeQueues } from "../queue/queueUtils";
+import { mergeQueues, getLocalDateString } from "../queue/queueUtils";
+
+// Sample data only: keep the demo "upcoming" appointment a few days ahead of today
+const inDays = (days) => getLocalDateString(new Date(Date.now() + days * 86400000));
 
 const sampleAppointments = [
   {
     id: "APT-SAMPLE-1",
     patientName: "User",
-    date: "2026-10-18",
+    date: inDays(3),
     doctor: "Dr. Rahul Sharma",
     specialization: "General Physician",
     status: "Confirmed",
@@ -100,6 +103,7 @@ const appointmentsSlice = createSlice({
       item.token = lastToken + 1;
       item.status = "Pending";
       item.queueStatus = "Waiting";
+      item.requestedAt = now(); // back of the doctor's queue again
       item.updatedAt = now();
     },
 
@@ -109,7 +113,8 @@ const appointmentsSlice = createSlice({
         (appointment) => appointment.id === action.payload
       );
 
-      if (item) {
+      // only open appointments can be cancelled
+      if (item && ["Pending", "Confirmed", "Upcoming"].includes(item.status)) {
         item.status = "Cancelled";
         item.queueStatus = "Cancelled";
         item.updatedAt = now();

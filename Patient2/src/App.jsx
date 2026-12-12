@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -7,6 +6,7 @@ import Appointments from "./appointment/Appointments";
 import HealthRecords from "./healthrecords/HealthRecords";
 import Messages from "./messages/Messages";
 import DonorRegister from "./donor/DonorRegister";
+import { ToastProvider } from "./shared/Toast";
 
 import {
   addAppointment,
@@ -34,31 +34,33 @@ function App() {
   };
 
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route
-          path="/"
-          element={<Dashboard appointments={appointments} />}
-        />
+    <ToastProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route
+            path="/"
+            element={<Dashboard appointments={appointments} />}
+          />
 
-        <Route
-          path="/appointments"
-          element={
-            <Appointments
-              appointments={appointments}
-              addAppointment={handleAddAppointment}
-              rescheduleAppointment={handleRescheduleAppointment}
-              cancelAppointment={handleCancelAppointment}
-            />
-          }
-        />
+          <Route
+            path="/appointments"
+            element={
+              <Appointments
+                appointments={appointments}
+                addAppointment={handleAddAppointment}
+                rescheduleAppointment={handleRescheduleAppointment}
+                cancelAppointment={handleCancelAppointment}
+              />
+            }
+          />
 
-        <Route path="/health-records" element={<HealthRecords />} />
-        <Route path="/messages" element={<Messages />} />
-        <Route path="/donor" element={<DonorRegister />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </BrowserRouter>
+          <Route path="/health-records" element={<HealthRecords />} />
+          <Route path="/messages" element={<Messages />} />
+          <Route path="/donor" element={<DonorRegister />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </ToastProvider>
   );
 }
 
