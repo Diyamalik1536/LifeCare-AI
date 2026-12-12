@@ -471,3 +471,51 @@
     padding: 28px 18px;
   }
 }
+
+
+/* Blood Group Filter */
+
+.donor-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 1px solid #e0eaf0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.donor-filter-row label {
+  color: #607789;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.donor-blood-filter {
+  min-width: 170px;
+  padding: 10px 13px;
+  border: 1px solid #dceaf1;
+  border-radius: 8px;
+  background: #fff;
+  color: #183b4a;
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+}
+
+.donor-blood-filter:focus {
+  border-color: #2585a6;
+  box-shadow: 0 0 0 3px rgba(37, 133, 166, 0.1);
+}
+
+@media (max-width: 600px) {
+  .donor-filter-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .donor-blood-filter {
+    width: 100%;
+  }
+}
