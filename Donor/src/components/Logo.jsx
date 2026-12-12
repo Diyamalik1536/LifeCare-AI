@@ -1,10 +1,22 @@
 import "./Logo.css";
 
 export default function Logo({ size = 70, className = "" }) {
+  const ROLE_URL = import.meta.env.PROD
+    ? "/"
+    : "http://localhost:5173/";
+
   return (
-    <div className={`logo ${className}`}>
+    <a
+      href={ROLE_URL}
+      className={`logo ${className}`}
+      title="Back to Role Selection"
+      style={{
+        textDecoration: "none",
+        cursor: "pointer",
+      }}
+    >
       <img
-        src="/Logo.jpeg"
+        src={`${import.meta.env.BASE_URL}Logo.jpeg`}
         alt="LifeCare AI"
         className="logo-full"
         style={{
@@ -12,6 +24,6 @@ export default function Logo({ size = 70, className = "" }) {
           height: `${size}px`,
         }}
       />
-    </div>
+    </a>
   );
 }

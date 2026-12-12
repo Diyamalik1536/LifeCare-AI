@@ -10,18 +10,31 @@ const NAV_ITEMS = [
 ];
 
 function Sidebar() {
+  const ROLE_URL = import.meta.env.PROD
+    ? "/"
+    : "http://localhost:5173/";
+
   return (
     <aside className="sidebar">
-      <div className="sidebar-brand">
+      <a
+        href={ROLE_URL}
+        className="sidebar-brand"
+        style={{
+          textDecoration: "none",
+          color: "inherit",
+          cursor: "pointer",
+        }}
+        title="Back to Role Selection"
+      >
         <img
-          src="/logo.png"
+          src={`${import.meta.env.BASE_URL}logo.png`}
           alt="LifeCare AI Logo"
           className="sidebar-brand-logo"
         />
         <span className="sidebar-brand-name">
           LifeCare<span className="sidebar-brand-accent"> AI</span>
         </span>
-      </div>
+      </a>
 
       <p className="sidebar-section-label">PATIENT PORTAL</p>
 

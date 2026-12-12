@@ -6,20 +6,29 @@ import { BsFileEarmarkText } from 'react-icons/bs'
 import '../styles/sidebar.css'
 
 function Sidebar() {
+  const ROLE_URL = import.meta.env.PROD
+    ? '/'
+    : 'http://localhost:5173/'
+
   return (
     <div className="sidebar">
 
-      {/* Logo and app name */}
-      <div className="sidebar-logo">
+      {/* Clickable Logo and app name */}
+      <a
+        href={ROLE_URL}
+        className="sidebar-logo"
+        style={{ textDecoration: 'none', color: 'inherit', cursor: 'pointer' }}
+        title="Back to Role Selection"
+      >
         <img
-          src="/logo.png"
+          src={`${import.meta.env.BASE_URL}logo.png`}
           alt="LifeCare-AI Logo"
           className="sidebar-logo-img"
         />
         <h1 className="sidebar-title">
           LifeCare<span className="sidebar-title-accent">-Ai</span>
         </h1>
-      </div>
+      </a>
 
       <p className="sidebar-section-label">DOCTOR PORTAL</p>
 
