@@ -121,28 +121,105 @@
   border-radius: 5px;
 }
 
-/* Responsive */
+/* ============================= */
+/* Responsive Layout             */
+/* ============================= */
+
 @media (max-width: 900px) {
-  .sidebar {
+
+  .app-layout {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .app-layout > .sidebar {
     position: relative;
     width: 100%;
+    max-width: 100%;
     height: auto;
-    min-height: auto;
-    bottom: auto;
-    padding: 16px;
+    min-height: 0;
+    inset: auto;
+    transform: none;
+    flex-shrink: 0;
+    padding: 12px;
     border-right: none;
     border-bottom: 1px solid #24435F;
+    overflow: hidden;
+  }
+
+  .app-layout > .page-content {
+    margin-left: 0;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .sidebar-logo {
-    margin-bottom: 20px;
+    margin-bottom: 12px;
+  }
+
+  .sidebar-section-label {
+    display: none;
   }
 
   .sidebar-nav {
-    gap: 4px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+  }
+
+  .sidebar-link {
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 12px;
+    border-left: none;
+  }
+
+  .sidebar-icon {
+    font-size: 15px;
+  }
+
+  .sidebar-nav::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  .sidebar-nav::-webkit-scrollbar-thumb {
+    background: #3B5872;
+    border-radius: 5px;
   }
 }
 
+/* Small Mobile Screens */
+@media (max-width: 480px) {
+
+  .app-layout > .sidebar {
+    padding: 10px;
+  }
+
+  .sidebar-logo-img {
+    width: 32px;
+    height: 32px;
+  }
+
+  .sidebar-title {
+    font-size: 15px;
+  }
+
+  .sidebar-link {
+    padding: 8px 10px;
+    font-size: 11px;
+    gap: 7px;
+  }
+}
+
+/* Accessibility */
 @media (prefers-reduced-motion: reduce) {
   .sidebar-link {
     transition: none;

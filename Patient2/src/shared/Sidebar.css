@@ -1,30 +1,30 @@
-/* ==============================
-   PATIENT SIDEBAR
-   LifeCare AI - Professional Theme
-================================ */
+/* ============================= */
+/* LifeCare AI - Patient Sidebar */
+/* ============================= */
 
 .sidebar {
-  width: 250px;
-  height: 100vh;
+  width: 260px;
   background: #16324F;
-  color: #FFFFFF;
+  border-right: 1px solid #24435F;
   position: fixed;
-  left: 0;
   top: 0;
+  left: 0;
+  bottom: 0;
+  height: 100vh;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #24435F;
+  overflow-y: auto;
   z-index: 100;
-  transition: width 0.2s ease;
+  color: #FFFFFF;
 }
 
-/* Brand / Logo */
+/* Brand */
 
 .sidebar-brand {
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 25px 20px 24px;
+  padding: 24px 20px;
   border-bottom: 1px solid #24435F;
 }
 
@@ -32,17 +32,14 @@
   width: 36px;
   height: 36px;
   border-radius: 9px;
-  object-fit: contain;
+  object-fit: cover;
   flex-shrink: 0;
-  background: #FFFFFF;
-  padding: 3px;
 }
 
 .sidebar-brand-name {
-  color: #FFFFFF;
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 700;
-  letter-spacing: -0.35px;
+  color: #FFFFFF;
   white-space: nowrap;
 }
 
@@ -53,11 +50,12 @@
 /* Section Label */
 
 .sidebar-section-label {
-  padding: 22px 22px 10px;
-  color: #9FB4C8;
   font-size: 10px;
   font-weight: 700;
+  color: #9FB4C8;
   letter-spacing: 1.2px;
+  margin: 22px 20px 12px;
+  text-transform: uppercase;
 }
 
 /* Navigation */
@@ -65,69 +63,59 @@
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 8px 12px;
-  flex: 1;
+  gap: 5px;
+  padding: 0 14px;
 }
 
 .sidebar-link {
   display: flex;
   align-items: center;
-  gap: 13px;
-  width: 100%;
-  color: #C1CFDC;
-  text-decoration: none;
-  padding: 12px 14px;
-  font-size: 14px;
-  font-weight: 500;
+  gap: 12px;
+  min-height: 43px;
+  padding: 10px 14px;
   border-radius: 7px;
+  color: #D0DCE7;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1.4;
+  text-decoration: none;
   border-left: 3px solid transparent;
-  transition:
-    background-color 0.18s ease,
-    color 0.18s ease,
-    border-color 0.18s ease;
-}
-
-.sidebar-link-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  min-width: 20px;
-  font-size: 18px;
-  line-height: 1;
-  color: #A9BDCE;
+  transition: background-color 0.18s ease,
+              color 0.18s ease;
 }
 
 .sidebar-link:hover {
-  background: #204361;
-  color: #FFFFFF;
-}
-
-.sidebar-link:hover .sidebar-link-icon {
+  background: #24435F;
   color: #FFFFFF;
 }
 
 .sidebar-link.active {
   background: #28516F;
   color: #FFFFFF;
-  font-weight: 600;
   border-left-color: #69C3E0;
+  font-weight: 600;
+}
+
+.sidebar-link-icon {
+  font-size: 17px;
+  flex-shrink: 0;
+  opacity: 0.9;
 }
 
 .sidebar-link.active .sidebar-link-icon {
-  color: #69C3E0;
+  color: #80D3EB;
+  opacity: 1;
 }
 
-/* Footer / Patient Profile */
+/* User Profile */
 
 .sidebar-footer {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 17px 20px;
-  border-top: 1px solid #24435F;
+  gap: 12px;
   margin-top: auto;
+  padding: 20px;
+  border-top: 1px solid #24435F;
 }
 
 .sidebar-avatar {
@@ -135,12 +123,11 @@
   height: 36px;
   border-radius: 50%;
   background: #28516F;
-  border: 1px solid #47728E;
-  color: #FFFFFF;
+  border: 1px solid #3B5872;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  color: #FFFFFF;
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -150,29 +137,142 @@
 }
 
 .sidebar-user-name {
-  color: #FFFFFF;
   font-size: 13px;
   font-weight: 600;
-  line-height: 1.5;
+  color: #FFFFFF;
   margin: 0;
 }
 
 .sidebar-user-role {
-  color: #A9BDCE;
-  font-size: 11px;
-  line-height: 1.5;
-  margin: 2px 0 0;
+  font-size: 12px;
+  color: #9FB4C8;
+  margin: 0;
 }
 
-/* Focus Accessibility */
+/* Scrollbar */
 
-.sidebar-link:focus-visible {
-  outline: 2px solid #69C3E0;
-  outline-offset: 3px;
+.sidebar::-webkit-scrollbar {
+  width: 5px;
 }
 
-/* Prevent Navigation Text Wrapping */
+.sidebar::-webkit-scrollbar-thumb {
+  background: #3B5872;
+  border-radius: 5px;
+}
 
-.sidebar-link span:last-child {
-  white-space: nowrap;
+/* ============================= */
+/* Responsive Layout             */
+/* ============================= */
+
+@media (max-width: 900px) {
+
+  .app-layout {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .app-layout .sidebar {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
+    inset: auto;
+    transform: none;
+    flex-shrink: 0;
+    padding: 12px;
+    border-right: none;
+    border-bottom: 1px solid #24435F;
+    overflow: hidden;
+  }
+
+  .sidebar .sidebar-brand {
+    padding: 0 5px;
+    margin-bottom: 12px;
+    border-bottom: none;
+  }
+
+  .sidebar .sidebar-section-label {
+    display: none;
+  }
+
+  .sidebar .sidebar-footer {
+    display: none;
+  }
+
+  .sidebar .sidebar-nav {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    padding: 0 0 5px;
+    overflow-x: auto;
+  }
+
+  .sidebar .sidebar-link {
+    flex-shrink: 0;
+    width: auto;
+    white-space: nowrap;
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 12px;
+    border-left: none;
+  }
+
+  .sidebar .sidebar-link-icon {
+    font-size: 15px;
+  }
+
+  .sidebar-nav::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  .sidebar-nav::-webkit-scrollbar-thumb {
+    background: #3B5872;
+    border-radius: 5px;
+  }
+
+  .app-layout .main-content,
+  .app-layout .page-content {
+    margin-left: 0;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+
+/* Small Mobile Screens */
+
+@media (max-width: 480px) {
+
+  .app-layout .sidebar {
+    padding: 10px;
+  }
+
+  .sidebar-brand-logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .sidebar-brand-name {
+    font-size: 16px;
+  }
+
+  .sidebar .sidebar-link {
+    padding: 8px 10px;
+    font-size: 11px;
+    gap: 7px;
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-link {
+    transition: none;
+  }
 }

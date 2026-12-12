@@ -210,3 +210,43 @@ a:focus-visible {
     padding: 17px;
   }
 }
+/* Mobile Responsive Layout */
+@media (max-width: 900px) {
+  .app-layout {
+    flex-direction: column;
+  }
+
+  .app-layout > .sidebar {
+    position: relative;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    flex-shrink: 0;
+    transform: none;
+  }
+
+  .page-content {
+    margin-left: 0;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .page-inner {
+    width: 100%;
+    padding: 20px 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .page-inner {
+    padding: 14px 12px;
+  }
+
+  .page-heading {
+    font-size: 22px;
+  }
+
+  .appointments-card {
+    padding: 14px;
+  }
+}
