@@ -1,0 +1,489 @@
+
+/* ==========================================
+   LIFECARE AI - PATIENT2 RESPONSIVE DESIGN
+   Desktop | Laptop | Tablet | Mobile
+========================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  min-width: 320px;
+}
+
+.app-layout {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex: 1;
+  width: calc(100% - 260px);
+  min-width: 0;
+  margin-left: 260px;
+}
+
+/* Prevent content overflow */
+
+.main-content > *,
+.dashboard,
+.appointments-page,
+.records-page,
+.messages-page {
+  min-width: 0;
+  max-width: 100%;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+select,
+textarea,
+button {
+  max-width: 100%;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+/* ==========================================
+   TABLET - 900px
+========================================== */
+
+@media (max-width: 900px) {
+  .app-layout {
+    flex-direction: column;
+  }
+
+  .app-layout .sidebar {
+    position: relative;
+    top: auto;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-width: 100%;
+    overflow: visible;
+    padding: 12px;
+    border-right: none;
+    border-bottom: 1px solid #24435F;
+  }
+
+  .sidebar-brand {
+    padding: 5px;
+    margin-bottom: 12px;
+    border-bottom: none;
+  }
+
+  .sidebar-section-label,
+  .sidebar-footer {
+    display: none;
+  }
+
+  .sidebar-nav {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 7px;
+    width: 100%;
+    padding: 0 0 5px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .sidebar-link {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 40px;
+    padding: 9px 12px;
+    font-size: 12px;
+    border-left: none;
+  }
+
+  .main-content {
+    width: 100%;
+    margin-left: 0;
+    min-width: 0;
+  }
+
+  .dashboard,
+  .appointments-page,
+  .records-page,
+  .messages-page {
+    width: 100%;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .messages-layout {
+    max-width: 100%;
+  }
+}
+
+/* ==========================================
+   TABLET / SMALL LAPTOP
+========================================== */
+
+@media (max-width: 768px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-card {
+    width: 100%;
+    padding: 18px;
+  }
+
+  .appointments-page .booking-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .appointments-page .appt-main {
+    flex-wrap: wrap;
+  }
+
+  .appointments-page .appt-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .records-page .record-card {
+    flex-wrap: wrap;
+  }
+
+  .records-page .record-info {
+    flex: 1 1 60%;
+    min-width: 0;
+  }
+
+  .messages-page .messages-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}
+
+/* ==========================================
+   MOBILE - 600px
+========================================== */
+
+@media (max-width: 600px) {
+  .main-content {
+    padding: 0;
+  }
+
+  .dashboard,
+  .appointments-page,
+  .records-page,
+  .messages-page {
+    padding: 0 12px 24px;
+  }
+
+  .page-header {
+    margin: 16px 0;
+  }
+
+  .page-header h1 {
+    font-size: 21px;
+  }
+
+  /* Sidebar */
+
+  .sidebar {
+    padding: 10px !important;
+  }
+
+  .sidebar-brand-logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .sidebar-brand-name {
+    font-size: 16px;
+  }
+
+  .sidebar-link {
+    font-size: 11px;
+    padding: 8px 10px;
+  }
+
+  /* Dashboard */
+
+  .dashboard-welcome h1 {
+    font-size: 21px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 14px;
+  }
+
+  .stat-card-title {
+    font-size: 11px;
+  }
+
+  .stat-card-value {
+    font-size: 23px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .dashboard-card {
+    padding: 14px;
+  }
+
+  .recent-item {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  /* Appointments */
+
+  .appointments-page .booking-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .appointments-page .book-form {
+    padding: 14px;
+  }
+
+  .appointments-page .booking-form-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .appointments-page .booking-form-footer .btn {
+    width: 100%;
+  }
+
+  .appointments-page .appt-toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .appointments-page .appt-search,
+  .appointments-page .appt-toolbar select,
+  .appointments-page .appt-toolbar button {
+    width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .appointments-page .appt-card {
+    padding: 14px;
+  }
+
+  .appointments-page .appt-actions {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .appointments-page .appt-actions .btn {
+    width: 100%;
+  }
+
+  /* Health Records */
+
+  .add-report-form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    padding: 12px;
+  }
+
+  .add-report-form input,
+  .add-report-form select,
+  .add-report-form button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .records-page .record-card {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 10px;
+    padding: 13px;
+  }
+
+  .records-page .record-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .records-page .record-info {
+    min-width: 0;
+  }
+
+  .records-page .record-date {
+    grid-column: 2;
+    margin: 0;
+    white-space: normal;
+  }
+
+  .records-page .record-card .btn {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  /* Messages */
+
+  .messages-page .messages-layout {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+  }
+
+  .messages-page .thread-list {
+    width: 100%;
+    max-height: 190px;
+    border-right: none;
+    border-bottom: 1px solid #E1E7ED;
+  }
+
+  .messages-page .chat-panel {
+    width: 100%;
+    min-height: 350px;
+  }
+
+  .messages-page .chat-body {
+    min-height: 200px;
+    padding: 13px;
+  }
+
+  .messages-page .msg {
+    max-width: 90%;
+  }
+
+  .messages-page .chat-input {
+    padding: 10px;
+    gap: 7px;
+  }
+
+  /* Donor */
+
+  .appointments-page .booking-grid label {
+    min-width: 0;
+  }
+
+  /* Modals */
+
+  .lc-modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 24px);
+  }
+
+  .lc-modal-header,
+  .lc-modal-body,
+  .lc-modal-footer {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  /* Toast */
+
+  .toast-stack {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+  }
+}
+
+/* ==========================================
+   SMALL MOBILE - 400px
+========================================== */
+
+@media (max-width: 400px) {
+  .dashboard,
+  .appointments-page,
+  .records-page,
+  .messages-page {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card {
+    padding: 15px;
+  }
+
+  .sidebar-link {
+    padding: 8px;
+    font-size: 10px;
+    gap: 5px;
+  }
+
+  .sidebar-link-icon {
+    font-size: 13px;
+  }
+
+  .page-header h1 {
+    font-size: 19px;
+  }
+
+  .dashboard-card {
+    padding: 12px;
+  }
+
+  .lc-modal-footer {
+    flex-direction: column-reverse;
+  }
+
+  .lc-modal-footer button {
+    width: 100%;
+  }
+}
+
+/* ==========================================
+   ACCESSIBILITY
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
