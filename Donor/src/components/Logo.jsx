@@ -1,3 +1,4 @@
+
 import "./Logo.css";
 
 export default function Logo({ size = 70, className = "" }) {
@@ -16,7 +17,7 @@ export default function Logo({ size = 70, className = "" }) {
       }}
     >
       <img
-        src={`${import.meta.env.BASE_URL}Logo.jpeg`}
+        src={`${import.meta.env.BASE_URL}logo.png`}
         alt="LifeCare AI"
         className="logo-full"
         style={{
