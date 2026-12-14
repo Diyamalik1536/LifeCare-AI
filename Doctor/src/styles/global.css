@@ -250,3 +250,86 @@ a:focus-visible {
     padding: 14px;
   }
 }
+
+
+/* ===== DOCTOR PORTAL RESPONSIVE FIX ===== */
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+.app-layout {
+  width: 100%;
+  min-width: 0;
+}
+
+.page-content {
+  min-width: 0;
+  width: 100%;
+}
+
+.page-inner {
+  width: 100%;
+  min-width: 0;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  .page-inner {
+    padding: 18px 14px;
+  }
+
+  .page-heading {
+    font-size: 22px;
+  }
+
+  .page-subheading {
+    font-size: 13px;
+  }
+
+  .appointments-card,
+  .patients-records-card,
+  .consultation-list-card,
+  .current-patient-card,
+  .prescriptions-card,
+  .prescription-form {
+    padding: 16px;
+    min-width: 0;
+  }
+
+  .btn {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-inner {
+    padding: 14px 10px;
+  }
+
+  .page-heading {
+    font-size: 20px;
+  }
+
+  .card-title {
+    font-size: 15px;
+  }
+
+  .card-subtitle {
+    font-size: 12px;
+  }
+}

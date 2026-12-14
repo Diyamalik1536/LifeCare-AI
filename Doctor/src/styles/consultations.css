@@ -99,3 +99,38 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ===== CONSULTATIONS RESPONSIVE ===== */
+
+@media (max-width: 600px) {
+  .consultations-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .consultation-list-card,
+  .current-patient-card {
+    padding: 15px;
+    min-width: 0;
+  }
+
+  .current-patient-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .current-patient-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .current-patient-name {
+    font-size: 16px;
+  }
+
+  .form-field textarea {
+    width: 100%;
+    min-height: 90px;
+  }
+}

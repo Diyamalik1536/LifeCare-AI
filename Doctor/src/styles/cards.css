@@ -488,3 +488,39 @@
     font-size: 15px;
   }
 }
+
+
+/* ===== APPOINTMENTS & CARDS MOBILE ===== */
+
+@media (max-width: 650px) {
+  .appointment-item {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 0;
+  }
+
+  .appointment-info {
+    min-width: 150px;
+  }
+
+  .appointment-item .status-badge {
+    margin-left: 0;
+  }
+
+  .appointment-item .btn {
+    flex: 1;
+    min-width: 100px;
+  }
+
+  .stat-card {
+    min-width: 0;
+  }
+
+  .patient-card {
+    padding: 15px;
+  }
+
+  .patient-details-grid {
+    grid-template-columns: 1fr;
+  }
+}
